@@ -4,13 +4,17 @@ import { endpointValidationConfigs } from './readValidationConfig';
 
 const topOptions = [10, 50, 100, 500];
 
-function applyTopToPath(path, topValue) {
+function updateQueryParam(path, key, value) {
   const source = String(path || '').trim();
   if (!source) return '';
 
   const [basePath, queryString = ''] = source.split('?');
   const params = new URLSearchParams(queryString);
-  params.set('$top', String(topValue));
+  if (value === null || value === undefined || value === '') {
+    params.delete(key);
+  } else {
+    params.set(key, String(value));
+  }
   const nextQuery = params.toString();
   return nextQuery ? `${basePath}?${nextQuery}` : basePath;
 }
@@ -39,7 +43,30 @@ export default function ReadValidation() {
     if ((config.method || 'get').toLowerCase() !== 'get') return;
     setCustomPaths((current) => ({
       ...current,
-      [config.key]: applyTopToPath(current[config.key] || config.collectionPath || config.path || '', topValue),
+      [config.key]: updateQueryParam(current[config.key] || config.collectionPath || config.path || '', '$top', topValue),
+    }));
+  };
+
+  const removeSelectPreset = (config) => {
+    if ((config.method || 'get').toLowerCase() !== 'get') return;
+    setCustomPaths((current) => ({
+      ...current,
+      [config.key]: updateQueryParam(current[config.key] || config.collectionPath || config.path || '', '$select', null),
+    }));
+  };
+
+  const removeTopPreset = (config) => {
+    if ((config.method || 'get').toLowerCase() !== 'get') return;
+    setCustomPaths((current) => ({
+      ...current,
+      [config.key]: updateQueryParam(current[config.key] || config.collectionPath || config.path || '', '$top', null),
+    }));
+  };
+
+  const applyCustomPreset = (config, presetPath) => {
+    setCustomPaths((current) => ({
+      ...current,
+      [config.key]: presetPath,
     }));
   };
 
@@ -81,6 +108,30 @@ export default function ReadValidation() {
             </div>
             {(config.method || 'get').toLowerCase() === 'get' && (
               <div className="flex flex-wrap gap-2 mb-3">
+                {Array.isArray(config.customPresets) && config.customPresets.map((preset) => (
+                  <button
+                    key={preset.label}
+                    type="button"
+                    className="text-xs px-3 py-1 border rounded bg-blue-50 hover:bg-blue-100"
+                    onClick={() => applyCustomPreset(config, preset.path)}
+                  >
+                    {preset.label}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  className="text-xs px-3 py-1 border rounded hover:bg-gray-50"
+                  onClick={() => removeSelectPreset(config)}
+                >
+                  Todos os campos
+                </button>
+                <button
+                  type="button"
+                  className="text-xs px-3 py-1 border rounded hover:bg-gray-50"
+                  onClick={() => removeTopPreset(config)}
+                >
+                  Sem limite
+                </button>
                 {topOptions.map((topValue) => (
                   <button
                     key={topValue}

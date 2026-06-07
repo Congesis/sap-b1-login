@@ -19,15 +19,238 @@ function quoteEntityId(value, type) {
   return `'${String(value).replace(/'/g, "''")}'`;
 }
 
-function applyTopToPath(path, topValue) {
+function updateQueryParam(path, key, value) {
   const source = String(path || '').trim();
   if (!source) return '';
 
   const [basePath, queryString = ''] = source.split('?');
   const params = new URLSearchParams(queryString);
-  params.set('$top', String(topValue));
+  if (value === null || value === undefined || value === '') {
+    params.delete(key);
+  } else {
+    params.set(key, String(value));
+  }
   const nextQuery = params.toString();
   return nextQuery ? `${basePath}?${nextQuery}` : basePath;
+}
+
+function hasQueryParam(path, key) {
+  const source = String(path || '').trim();
+  if (!source.includes('?')) return false;
+  const [, queryString = ''] = source.split('?');
+  const params = new URLSearchParams(queryString);
+  return params.has(key);
+}
+
+function parseCsvParam(value) {
+  return String(value || '')
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean);
+}
+
+function mergeCsvParams(primaryValue, fallbackValue) {
+  const merged = Array.from(new Set([
+    ...parseCsvParam(primaryValue),
+    ...parseCsvParam(fallbackValue),
+  ]));
+  return merged.join(',');
+}
+
+function getSelectedFields(path, fallbackSelect) {
+  const source = String(path || '').trim();
+  const defaultFields = parseCsvParam(fallbackSelect);
+
+  if (!source.includes('?')) return defaultFields;
+
+  const [, queryString = ''] = source.split('?');
+  const params = new URLSearchParams(queryString);
+  const selected = String(params.get('$select') || '')
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean);
+
+  return selected.length ? selected : defaultFields;
+}
+
+function materializeSelectedFields(payload, selectedFields) {
+  if (!Array.isArray(selectedFields) || !selectedFields.length) return payload;
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return payload;
+
+  const next = { ...payload };
+  selectedFields.forEach((field) => {
+    if (!(field in next)) {
+      next[field] = null;
+    }
+  });
+  return next;
+}
+
+function materializeRows(rows, selectedFields) {
+  if (!Array.isArray(rows) || !rows.length) return rows;
+  return rows.map((row) => materializeSelectedFields(row, selectedFields));
+}
+
+function pickSelectedFields(payload, selectedFields) {
+  if (!Array.isArray(selectedFields) || !selectedFields.length) return payload;
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return payload;
+
+  return selectedFields.reduce((acc, field) => {
+    acc[field] = field in payload ? payload[field] : null;
+    return acc;
+  }, {});
+}
+
+function materializeExpandedFields(payload, expandFieldMap) {
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return payload;
+  if (!expandFieldMap || typeof expandFieldMap !== 'object') return payload;
+
+  const next = { ...payload };
+  Object.entries(expandFieldMap).forEach(([fieldName, selectedFields]) => {
+    const value = next[fieldName];
+    if (Array.isArray(value)) {
+      next[fieldName] = value.map((item) => materializeSelectedFields(item, selectedFields));
+      return;
+    }
+    if (value && typeof value === 'object') {
+      next[fieldName] = materializeSelectedFields(value, selectedFields);
+      return;
+    }
+    next[fieldName] = [];
+  });
+  return next;
+}
+
+function pickExpandedFields(payload, expandFieldMap) {
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return payload;
+  if (!expandFieldMap || typeof expandFieldMap !== 'object') return payload;
+
+  const next = { ...payload };
+  Object.entries(expandFieldMap).forEach(([fieldName, selectedFields]) => {
+    const value = next[fieldName];
+    if (Array.isArray(value)) {
+      next[fieldName] = value.map((item) => pickSelectedFields(item, selectedFields));
+      return;
+    }
+    if (value && typeof value === 'object') {
+      next[fieldName] = pickSelectedFields(value, selectedFields);
+      return;
+    }
+    next[fieldName] = [];
+  });
+  return next;
+}
+
+function formatPayloadForPreview(payload, selectedFields, expandFieldMap, onlyConfiguredFields) {
+  const materializedPayload = materializeExpandedFields(
+    materializeSelectedFields(payload, selectedFields),
+    expandFieldMap
+  );
+
+  if (!onlyConfiguredFields) {
+    return materializedPayload;
+  }
+
+  const pickedPayload = pickSelectedFields(materializedPayload, selectedFields);
+  const pickedExpandedFields = pickExpandedFields(materializedPayload, expandFieldMap);
+
+  return {
+    ...pickedPayload,
+    ...Object.fromEntries(
+      Object.keys(expandFieldMap || {}).map((fieldName) => [fieldName, pickedExpandedFields[fieldName]])
+    ),
+  };
+}
+
+function buildEntityQueryFromCollectionPath(path, fallbackSelect, fallbackExpand) {
+  const source = String(path || '').trim();
+  if (!source.includes('?')) {
+    const entityParams = new URLSearchParams();
+    if (fallbackSelect) entityParams.set('$select', fallbackSelect);
+    if (fallbackExpand) entityParams.set('$expand', fallbackExpand);
+    const nextQuery = entityParams.toString();
+    return nextQuery ? `?${nextQuery}` : '';
+  }
+
+  const [, queryString = ''] = source.split('?');
+  const params = new URLSearchParams(queryString);
+  const entityParams = new URLSearchParams();
+  const mergedSelect = mergeCsvParams(params.get('$select') || '', fallbackSelect);
+
+  if (mergedSelect) {
+    entityParams.set('$select', mergedSelect);
+  }
+
+  if (params.has('$expand')) {
+    entityParams.set('$expand', params.get('$expand') || '');
+  } else if (fallbackExpand) {
+    entityParams.set('$expand', fallbackExpand);
+  }
+
+  const nextQuery = entityParams.toString();
+  return nextQuery ? `?${nextQuery}` : '';
+}
+
+async function fetchEntityPreview({
+  apiBase,
+  config,
+  collectionPath,
+  row,
+}) {
+  const quotedId = quoteEntityId(row?.[config.idField], config.idType);
+  if (!quotedId) {
+    return { preview: row, path: '', status: null, fallbackUsed: false };
+  }
+
+  const shouldSelectFields = hasQueryParam(collectionPath, '$select');
+  const entityQuery = shouldSelectFields || hasQueryParam(collectionPath, '$expand') || config.entityExpand
+    ? buildEntityQueryFromCollectionPath(collectionPath, config.entitySelect, config.entityExpand)
+    : '';
+  const entityPath = `${config.entitySet}(${quotedId})${entityQuery}`;
+  const fallbackEntityPath = `${config.entitySet}(${quotedId})`;
+
+  try {
+    const entityRes = await axios.get(`${apiBase}/${entityPath}`, {
+      headers: { Accept: 'application/json' },
+      withCredentials: true,
+    });
+    const entitySelectedFields = getSelectedFields(entityPath, config.entitySelect);
+    const entityRows = normalizeRows(entityRes.data);
+    return {
+      preview: formatPayloadForPreview(
+        entityRows[0] || entityRes.data || row || null,
+        entitySelectedFields,
+        config.entityExpandFields,
+        config.onlyConfiguredFields
+      ),
+      path: entityPath,
+      status: entityRes.status,
+      fallbackUsed: false,
+    };
+  } catch (entityError) {
+    const shouldFallbackToEntity = Boolean(entityQuery) && entityError?.response?.status === 400;
+    if (!shouldFallbackToEntity) {
+      throw entityError;
+    }
+
+    const entityRes = await axios.get(`${apiBase}/${fallbackEntityPath}`, {
+      headers: { Accept: 'application/json' },
+      withCredentials: true,
+    });
+    const entitySelectedFields = getSelectedFields(entityPath, config.entitySelect);
+    const entityRows = normalizeRows(entityRes.data);
+    return {
+      preview: formatPayloadForPreview(
+        entityRows[0] || entityRes.data || row || null,
+        entitySelectedFields,
+        config.entityExpandFields,
+        config.onlyConfiguredFields
+      ),
+      path: fallbackEntityPath,
+      status: entityRes.status,
+      fallbackUsed: true,
+    };
+  }
 }
 
 export default function EndpointReadValidation() {
@@ -64,6 +287,7 @@ export default function EndpointReadValidation() {
       entityStatus: null,
       entityPreview: null,
       entityError: '',
+      entityFallbackUsed: false,
     };
 
     if (!baseResult.collectionPath) {
@@ -85,7 +309,7 @@ export default function EndpointReadValidation() {
 
         const rows = normalizeRows(res.data);
         baseResult.collectionStatus = res.status;
-        baseResult.collectionPreview = rows.slice(0, 3);
+        baseResult.collectionPreview = rows;
         baseResult.collectionCount = rows.length;
       } else {
         const collectionRes = await axios.get(`${apiBase}/${baseResult.collectionPath}`, {
@@ -93,26 +317,51 @@ export default function EndpointReadValidation() {
           withCredentials: true,
         });
 
-        const collectionRows = normalizeRows(collectionRes.data);
+        const collectionSelectedFields = getSelectedFields(baseResult.collectionPath, config.entitySelect);
+        const collectionRows = materializeRows(normalizeRows(collectionRes.data), collectionSelectedFields);
         baseResult.collectionStatus = collectionRes.status;
         baseResult.collectionCount = collectionRows.length;
-        baseResult.collectionPreview = collectionRows.slice(0, 3);
+        baseResult.collectionPreview = collectionRows;
+
+        if (config.hydrateCollectionWithEntities && collectionRows.length) {
+          const hydratedRows = await Promise.all(
+            collectionRows.map(async (row) => {
+              try {
+                const hydrated = await fetchEntityPreview({
+                  apiBase,
+                  config,
+                  collectionPath: baseResult.collectionPath,
+                  row,
+                });
+                return hydrated.preview;
+              } catch {
+                return formatPayloadForPreview(
+                  row,
+                  parseCsvParam(config.entitySelect),
+                  config.entityExpandFields,
+                  config.onlyConfiguredFields
+                );
+              }
+            })
+          );
+          baseResult.collectionPreview = hydratedRows;
+        }
 
         const firstId = collectionRows[0]?.[config.idField];
         const quotedId = quoteEntityId(firstId, config.idType);
 
         if (quotedId) {
-          const entityPath = `${config.entitySet}(${quotedId})?$select=${config.entitySelect}`;
-          baseResult.entityPath = entityPath;
-
           try {
-            const entityRes = await axios.get(`${apiBase}/${entityPath}`, {
-              headers: { Accept: 'application/json' },
-              withCredentials: true,
+            const entityResult = await fetchEntityPreview({
+              apiBase,
+              config,
+              collectionPath: baseResult.collectionPath,
+              row: collectionRows[0],
             });
-            const entityRows = normalizeRows(entityRes.data);
-            baseResult.entityStatus = entityRes.status;
-            baseResult.entityPreview = entityRows[0] || entityRes.data || null;
+            baseResult.entityPath = entityResult.path;
+            baseResult.entityStatus = entityResult.status;
+            baseResult.entityPreview = entityResult.preview;
+            baseResult.entityFallbackUsed = entityResult.fallbackUsed;
           } catch (entityError) {
             baseResult.entityError = `Erro ao carregar entidade: ${entityError?.response?.status || ''} ${entityError?.message || ''}`.trim();
           }
@@ -185,12 +434,39 @@ export default function EndpointReadValidation() {
         </div>
         {(config.method || 'get').toLowerCase() === 'get' && (
           <div className="flex flex-wrap gap-2 mb-3">
+            {Array.isArray(config.customPresets) && config.customPresets.map((preset) => (
+              <button
+                key={preset.label}
+                type="button"
+                className="text-xs px-3 py-1 border rounded bg-blue-50 hover:bg-blue-100"
+                onClick={() => setMainPath(preset.path)}
+                disabled={loading}
+              >
+                {preset.label}
+              </button>
+            ))}
+            <button
+              type="button"
+              className="text-xs px-3 py-1 border rounded hover:bg-gray-50"
+              onClick={() => setMainPath((current) => updateQueryParam(current || config.collectionPath || config.path || '', '$select', null))}
+              disabled={loading}
+            >
+              Todos os campos
+            </button>
+            <button
+              type="button"
+              className="text-xs px-3 py-1 border rounded hover:bg-gray-50"
+              onClick={() => setMainPath((current) => updateQueryParam(current || config.collectionPath || config.path || '', '$top', null))}
+              disabled={loading}
+            >
+              Sem limite
+            </button>
             {topOptions.map((topValue) => (
               <button
                 key={topValue}
                 type="button"
                 className="text-xs px-3 py-1 border rounded hover:bg-gray-50"
-                onClick={() => setMainPath((current) => applyTopToPath(current || config.collectionPath || config.path || '', topValue))}
+                onClick={() => setMainPath((current) => updateQueryParam(current || config.collectionPath || config.path || '', '$top', topValue))}
                 disabled={loading}
               >
                 $top={topValue}
@@ -212,6 +488,11 @@ export default function EndpointReadValidation() {
           <>
             <div className="text-sm text-gray-500 mt-3 mb-1">Leitura individual</div>
             <div className="font-mono text-sm">GET /b1s/v1/{result.entityPath}</div>
+            {result?.entityFallbackUsed && (
+              <div className="text-xs text-amber-700 mt-1">
+                A consulta detalhada retornou `400`, então a leitura individual foi refeita usando a entidade pura.
+              </div>
+            )}
           </>
         )}
       </div>
@@ -235,7 +516,7 @@ export default function EndpointReadValidation() {
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         <div className="bg-white border rounded p-4">
-          <div className="font-medium mb-2">Amostra da leitura principal</div>
+          <div className="font-medium mb-2">Resultado completo da leitura principal</div>
           {hasCollectionError ? (
             <div className="text-sm text-red-600 whitespace-pre-wrap">{result.collectionError}</div>
           ) : (
