@@ -10,6 +10,7 @@ export default function Menu() {
     { path: '/list/pick-lists', label: 'Pick Lists' },
     { path: '/list/uom-groups', label: 'Grupos de UoM' },
     { path: '/list/uoms', label: 'Unidades de Medida' },
+    { path: '/validation/read-endpoints', label: 'Validação de Novos Endpoints' },
     { path: '/search/business-partners', label: 'Busca de Parceiros de Negócios' },
     { path: '/search/items', label: 'Busca de Itens' },
     { path: '/sales-orders', label: 'Pedido de Vendas' },

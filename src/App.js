@@ -8,6 +8,8 @@ import ItemSearch from "./pages/ItemSearch";
 import SalesOrder from "./pages/SalesOrder";
 import OrderView from "./pages/OrderView";
 import OrdersList from "./pages/OrdersList";
+import ReadValidation from "./pages/ReadValidation";
+import EndpointReadValidation from "./pages/EndpointReadValidation";
 
 function App() {
   const navigate = useNavigate();
@@ -34,6 +36,8 @@ function App() {
         <Route path="/list/pick-lists" element={<EntityList title="Pick Lists" endpoint="PickLists" query="$top=50" />} />
         <Route path="/list/uom-groups" element={<EntityList title="Grupos de UoM" endpoint="UnitOfMeasurementGroups" query="$top=50" />} />
         <Route path="/list/uoms" element={<EntityList title="Unidades de Medida" endpoint="UnitOfMeasurements" query="$top=50" />} />
+        <Route path="/validation/read-endpoints" element={<ReadValidation />} />
+        <Route path="/validation/read-endpoints/:endpointKey" element={<EndpointReadValidation />} />
         <Route path="/search/business-partners" element={<PartnerSearch />} />
         <Route path="/search/items" element={<ItemSearch />} />
         <Route path="/sales-order" element={<SalesOrder />} />

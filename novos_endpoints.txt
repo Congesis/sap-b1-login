@@ -1,0 +1,271 @@
+Serviço de Depósitos_ObterListaDeDepósitos
+Invoque o método 'GetDepositList' neste serviço.
+
+Exemplo
+POST https://localhost:50000/b1s/v1/DepositsService_GetDepositList
+
+
+PEGAR Entidades
+Opções de consulta em entidades
+	$filtro	Restringir o conjunto de objetos de negócio retornados.
+	$orderby	Especifique a ordem em que os objetos de negócio são retornados pelo serviço.
+	$select	Restrinja o serviço para retornar apenas as propriedades solicitadas pelo cliente.
+	$pular	Especifique que o resultado exclua as primeiras n entidades.
+	$top	Especifique que apenas os primeiros n registros devem ser retornados.
+
+PEGAR Entidade(id)
+Opções de consulta em uma única entidade
+	$select	Restrinja o serviço para retornar apenas as propriedades solicitadas pelo cliente.
+
+
+PEGAR Parceiros de Negócios(id)
+Recupere todas ou algumas propriedades selecionadas de uma instância de 'BusinessPartners' com o ID fornecido.
+
+Exemplo
+GET https://localhost:50000/b1s/v1/BusinessPartners('c001')
+
+
+GET https://localhost:50000/b1s/v1/BusinessPartners('c001')?$select=CardCode,CardName,CardType
+
+
+PEGAR Parceiros de Negócios
+Recupere uma coleção de 'Parceiros de Negócios' com todas ou algumas das propriedades selecionadas, na ordem especificada, através da condição de filtro fornecida.
+
+Exemplo
+GET https://localhost:50000/b1s/v1/BusinessPartners
+
+
+GET https://localhost:50000/b1s/v1/BusinessPartners?$select=CardCode,CardName,CardType&$filter=startswith(CardCode, 'a') &$orderby=CardCode&$top=10&$skip=1
+
+Esta entidade permite manipular 'Depósitos'.
+
+PEGAR Depósitos(id)
+Recupere todas ou algumas propriedades selecionadas de uma instância de 'Depósitos' com o ID fornecido.
+
+Exemplo
+GET https://localhost:50000/b1s/v1/Deposits(123)
+
+
+GET https://localhost:50000/b1s/v1/Deposits(123)?$select=DepositNumber,AbsEntry,DepositType
+
+
+PEGAR Depósitos
+Recupere uma coleção de 'Depósitos' com todas ou algumas das propriedades selecionadas, na ordem especificada, através da condição de filtro fornecida.
+
+Exemplo
+GET https://localhost:50000/b1s/v1/Deposits
+
+
+GET https://localhost:50000/b1s/v1/Deposits?$select=DepositNumber,AbsEntry,DepositType&$filter=AbsEntry ge 123 &$orderby=AbsEntry&$top=10&$skip=1
+
+PEGAR Grupos de itens(id)
+Recupere todas ou algumas propriedades selecionadas de uma instância de 'ItemGroups' com o ID fornecido.
+
+Exemplo
+GET https://localhost:50000/b1s/v1/ItemGroups(123)
+
+
+GET https://localhost:50000/b1s/v1/ItemGroups(123)?$select=PriceDifferencesAccount,StockInflationAdjustAccount,MinimumOrderQuantity
+
+
+PEGAR Grupos de Itens
+Recupere uma coleção de 'ItemGroups' com todas ou algumas das propriedades selecionadas na ordem especificada, através da condição de filtro fornecida.
+
+Exemplo
+GET https://localhost:50000/b1s/v1/ItemGroups
+
+
+GET https://localhost:50000/b1s/v1/ItemGroups?$select=PriceDifferencesAccount,StockInflationAdjustAccount,MinimumOrderQuantity&$filter=Number ge 123 &$orderby=Number&$top=10&$skip=1
+
+PEGAR Itens(id)
+Recupere todas ou algumas propriedades selecionadas de uma instância de 'Items' com o ID fornecido.
+
+Exemplo
+GET https://localhost:50000/b1s/v1/Items('i001')
+
+
+GET https://localhost:50000/b1s/v1/Items('i001')?$select=ItemCode,ItemName,ForeignName
+
+
+PEGAR Unid
+Recupere uma coleção de 'Itens' com todas ou algumas das propriedades selecionadas, na ordem especificada, através da condição de filtro fornecida.
+
+Exemplo
+GET https://localhost:50000/b1s/v1/Items
+
+
+GET https://localhost:50000/b1s/v1/Items?$select=ItemCode,ItemName,ForeignName&$filter=startswith(ItemCode, 'a') &$orderby=ItemCode&$top=10&$skip=1
+
+
+PEGAR Fabricantes (id)
+Recupere todas ou algumas propriedades selecionadas de uma instância de 'Fabricantes' com o ID fornecido.
+
+Exemplo
+GET https://localhost:50000/b1s/v1/Manufacturers(123)
+
+
+GET https://localhost:50000/b1s/v1/Manufacturers(123)?$select=Code,ManufacturerName
+
+
+PEGAR Fabricantes
+Recupere uma coleção de 'Fabricantes' com todas ou algumas das propriedades selecionadas na ordem especificada, através da condição de filtro fornecida.
+
+Exemplo
+GET https://localhost:50000/b1s/v1/Fabricantes
+
+
+GET https://localhost:50000/b1s/v1/Manufacturers?$select=Code,ManufacturerName&$filter=Code ge 123 &$orderby=Code&$top=10&$skip=1
+
+PEGAR TiposDeCondiçõesDePagamento(id)
+Recupere todas ou algumas propriedades selecionadas de uma instância de 'PaymentTermsTypes' com o ID fornecido.
+
+Exemplo
+GET https://localhost:50000/b1s/v1/PaymentTermsTypes(123)
+
+
+GET https://localhost:50000/b1s/v1/PaymentTermsTypes(123)?$select=GroupNumber,PaymentTermsGroupName,StartFrom
+
+
+PEGAR Tipos de Condições de Pagamento
+Recupere uma coleção de 'PaymentTermsTypes' com todas ou algumas das propriedades selecionadas na ordem especificada, através da condição de filtro fornecida.
+
+Exemplo
+GET https://localhost:50000/b1s/v1/PaymentTermsTypes
+
+
+GET https://localhost:50000/b1s/v1/PaymentTermsTypes?$select=GroupNumber,PaymentTermsGroupName,StartFrom&$filter=GroupNumber ge 123 &$orderby=GroupNumber&$top=10&$skip=1
+
+PEGAR Vendedores(id)
+Recupere todas ou algumas propriedades selecionadas de uma instância de 'SalesPersons' com o ID fornecido.
+
+Exemplo
+GET https://localhost:50000/b1s/v1/SalesPersons(123)
+
+
+GET https://localhost:50000/b1s/v1/SalesPersons(123)?$select=SalesEmployeeCode,SalesEmployeeName,Remarks
+
+
+PEGAR Vendedores
+Recupere uma coleção de 'Vendedores' com todas ou algumas das propriedades selecionadas na ordem especificada, de acordo com a condição de filtro fornecida.
+
+Exemplo
+GET https://localhost:50000/b1s/v1/SalesPersons
+
+
+GET https://localhost:50000/b1s/v1/SalesPersons?$select=SalesEmployeeCode,SalesEmployeeName,Remarks&$filter=SalesEmployeeCode ge 123 &$orderby=SalesEmployeeCode&$top=10&$skip=1
+
+PEGAR UnidadeDeMedidas(id)
+Recupere todas ou algumas propriedades selecionadas de uma instância de 'UnitOfMeasurements' com o ID fornecido.
+
+Exemplo
+GET https://localhost:50000/b1s/v1/UnitOfMeasurements(123)
+
+
+GET https://localhost:50000/b1s/v1/UnitOfMeasurements(123)?$select=AbsEntry,Code,Name
+
+
+PEGAR Unidade de Medidas
+Recupere uma coleção de 'UnitOfMeasurements' com todas ou algumas propriedades selecionadas na ordem especificada, através da condição de filtro fornecida.
+
+Exemplo
+GET https://localhost:50000/b1s/v1/UnitOfMeasurements
+
+
+GET https://localhost:50000/b1s/v1/UnitOfMeasurements?$select=AbsEntry,Code,Name&$filter=AbsEntry ge 123 &$orderby=AbsEntry&$top=10&$skip=1
+
+PEGAR LocalizaçõesDeArmazém(id)
+Recupere todas ou algumas propriedades selecionadas de uma instância de 'WarehouseLocations' com o ID fornecido.
+
+Exemplo
+GET https://localhost:50000/b1s/v1/WarehouseLocations(123)
+
+
+GET https://localhost:50000/b1s/v1/WarehouseLocations(123)?$select=Code,Name,LSTVATNumber
+
+
+PEGAR Localização dos armazéns
+Recupere uma coleção de 'WarehouseLocations' com todas ou algumas das propriedades selecionadas na ordem especificada, através da condição de filtro fornecida.
+
+Exemplo
+GET https://localhost:50000/b1s/v1/WarehouseLocations
+
+
+GET https://localhost:50000/b1s/v1/WarehouseLocations?$select=Code,Name,LSTVATNumber&$filter=Code ge 123 &$orderby=Code&$top=10&$skip=1
+
+PEGAR Depósitos(id)
+Recupere todas ou algumas propriedades selecionadas de uma instância de 'Depósitos' com o ID fornecido.
+
+Exemplo
+GET https://localhost:50000/b1s/v1/Deposits(123)
+
+
+GET https://localhost:50000/b1s/v1/Deposits(123)?$select=DepositNumber,AbsEntry,DepositType
+
+
+PEGAR Depósitos
+Recupere uma coleção de 'Depósitos' com todas ou algumas das propriedades selecionadas, na ordem especificada, através da condição de filtro fornecida.
+
+Exemplo
+GET https://localhost:50000/b1s/v1/Deposits
+
+
+GET https://localhost:50000/b1s/v1/Deposits?$select=DepositNumber,AbsEntry,DepositType&$filter=AbsEntry ge 123 &$orderby=AbsEntry&$top=10&$skip=1
+
+PEGAR Notas de Entrega(id)
+Recupere todas ou algumas propriedades selecionadas de uma instância de 'DeliveryNotes' com o ID fornecido.
+
+Exemplo
+GET https://localhost:50000/b1s/v1/DeliveryNotes(123)
+
+
+GET https://localhost:50000/b1s/v1/DeliveryNotes(123)?$select=DocEntry,DocNum,DocType
+
+
+PEGAR Notas de entrega
+Recupere uma coleção de 'Notas de Entrega' com todas ou algumas propriedades selecionadas na ordem especificada, através da condição de filtro fornecida.
+
+Exemplo
+GET https://localhost:50000/b1s/v1/DeliveryNotes
+
+
+GET https://localhost:50000/b1s/v1/DeliveryNotes?$select=DocEntry,DocNum,DocType&$filter=DocEntry ge 123 &$orderby=DocEntry&$top=10&$skip=1
+
+PEGAR Propriedades do item(id)
+Recupere todas ou algumas propriedades selecionadas de uma instância de 'ItemProperties' com o ID fornecido.
+
+Exemplo
+GET https://localhost:50000/b1s/v1/ItemProperties(9124)
+
+
+GET https://localhost:50000/b1s/v1/ItemProperties(9124)?$select=Number,PropertyName
+
+
+PEGAR Propriedades do item
+Recupere uma coleção de 'ItemProperties' com todas ou algumas propriedades selecionadas na ordem especificada, através da condição de filtro fornecida.
+
+Exemplo
+GET https://localhost:50000/b1s/v1/ItemProperties
+
+
+GET https://localhost:50000/b1s/v1/ItemProperties?$select=Number,PropertyName&$filter=Number ge 9124 &$orderby=Number&$top=10&$skip=1
+
+PEGAR Árvores de Produtos(id)
+Recupere todas ou algumas propriedades selecionadas de uma instância de 'ProductTrees' com o ID fornecido.
+
+Exemplo
+GET https://localhost:50000/b1s/v1/ProductTrees('pt001')
+
+
+GET https://localhost:50000/b1s/v1/ProductTrees('pt001')?$select=TreeCode,TreeType,Quantity
+
+
+PEGAR Árvores de Produtos
+Recupere uma coleção de 'ProductTrees' com todas ou algumas propriedades selecionadas na ordem especificada, através da condição de filtro fornecida.
+
+Exemplo
+GET https://localhost:50000/b1s/v1/ProductTrees
+
+
+GET https://localhost:50000/b1s/v1/ProductTrees?$select=TreeCode,TreeType,Quantity&$filter=startswith(TreeCode, 'a') &$orderby=TreeCode&$top=10&$skip=1
+
+

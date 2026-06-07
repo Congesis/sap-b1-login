@@ -1,0 +1,182 @@
+===== PÁGINA 1 =====
+
+Sistema de Gestão de Licitação Multi Empresas
+Escopo do projeto
+
+===== PÁGINA 2 =====
+
+## 1. Visão Geral do Projeto
+O sistema visa gerenciar o processo de controle de licitação de uma forma mais integrada e eficiente
+entre os setores responsáveis da licitação além de integrar os dados com o sistema principal da
+empresa. Eliminando o uso de planilhas e tornando o controle mais eficaz e homogéneo para a
+tomada de decisões gerenciais com analises especificas dos processos, sua utilização permitira um
+controle multi-empresas desde o lançamento de pregões até o controle de entregas, estoque e
+faturamento, com integração ao sistemas SAP, porém com um banco de dados especifico para gestão
+dessas operações.
+## 2. Arquitetura do Sistema
+- Backend : Node, Express, Proxy, Midware entre outras.
+- Frontend : React
+- Banco de Dados : PostgreSQL
+- Integrações : API REST para SAP
+- Autenticação : JWT com controle de permissões por perfil/empresa
+- Infraestrutura : Containerização com Docker
+## 3. Etapas do Projeto
+### Fase 1: Planejamento e Modelagem (4 semanas)
+Definição de Requisitos e Arquitetura
+- Levantamento detalhado de requisitos com stakeholders
+- Definição da arquitetura do sistema
+- Estabelecimento de padrões de desenvolvimento
+- Configuração do ambiente de desenvolvimento
+Modelagem do Banco de Dados
+- Projeto do esquema de banco de dados PostgreSQL
+- Implementação de modelo multi-tenant para suporte a múltiplas empresas
+- Definição de estruturas para controle de acesso e permissões
+- Criação de scripts de migração inicial
+### Fase 2: Desenvolvimento do Core (8 semanas)
+Módulo de Agenda de Participação de Pregões
+- Cadastro dos pregões
+- Sistema de notificações para datas importantes
+- Controle de responsáveis e credenciamentos
+- Dashboard de acompanhamento de pregões
+Módulo de Gestão da Licitação
+- Cadastro de órgãos licitantes
+- Gerenciamento de empenhos e pedidos
+- Controle de vigência de contratos
+- Vinculação de notas fiscais aos empenhos
+
+===== PÁGINA 3 =====
+
+Módulo de Gestão de Produtos
+- Cadastro de produtos com códigos e descrições
+- Controle de preços limite e preços ganhos
+- Histórico de preços por licitação
+### Fase 3: Integrações e Gestão de Estoque (6 semanas)
+Módulo de Gestão de Estoques
+- Visualização de disponibilidade por almoxarifado
+- Reserva de estoque para licitações específicas
+- Alertas de níveis críticos de estoque
+- Integração com SAP para dados em tempo real
+Gerenciador de Pedidos por Empenho
+- Consulta de itens ganhos para geração de pedidos
+- Integração com SAP para envio de pedidos
+- Captura de status de autorização/rejeição
+- Controle de saldos entre pedido, entrega e pendências
+Sistema de Rastreabilidade e Trocas
+- Registro de trocas de produtos com documentação
+- Gestão de SLAs para atendimento de prazos
+- Rastreabilidade de lotes de produtos
+- Registro de motivos de faltas e não-atendimentos
+### Fase 4: Indicadores e Finalização (4 semanas)
+Dashboard de Indicadores de Resultados
+- Indicadores de pregões por empresa e valores
+- Previsibilidade de faturamento vs. realizado
+- Percentuais de rentabilidade por produto
+- Indicadores de risco de não-atendimento
+- SLAs de trocas e prazos de entrega
+Testes, Documentação e Implantação
+- Testes unitários e de integração
+- Documentação técnica e de usuário
+- Treinamento de usuários
+- Implantação em ambiente de produção
+
+===== PÁGINA 4 =====
+
+## 4. Modelo de Dados
+### Principais Entidades:
+- Agenda.
+- Pregões
+- Itens do pregão
+- Licitação
+- Itens da Licitação
+- Pedidos de Empenhos
+- Itens do empenho
+- Saldo de produtos do pregão
+- Controle de trocas
+- Rastreabilidade de produtos entregues por Lote e NF
+- Controle de Documentos por atas
+- Produtos
+- Clientes
+- Forma de Pagamento
+- Condição de Pagamento
+- Além de outras que forem necessárias durante a construção do projeto.
+## 5. Integrações
+### Integração com SAP
+- Método : API REST
+- Dados enviados : Pedidos gerados no sistema
+- Dados recebidos : Status de autorização/rejeição, confirmação de separação
+- Frequência : Em tempo real / Batch noturno para sincronização
+- Método : API REST / Mensageria
+- Dados enviados : Consultas de disponibilidade, reservas de estoque
+- Dados recebidos : Níveis de estoque, confirmação de separação, dados de lotes
+- Frequência : Em tempo real / Consultas periódicas
+## 6. Funcionalidades Principais
+### Controle de Acesso Multi-Empresa
+- Autenticação e autorização baseada em perfis
+- Segregação de dados por empresa
+- Permissões granulares por módulo e ação
+### Agenda de Pregões
+- Cadastro e acompanhamento de pregões
+- Notificações de datas importantes
+- Controle de responsáveis e autorizações
+### Gestão da Licitação
+- Controle de empenhos e pedidos
+- Vinculação com notas fiscais
+- Acompanhamento de vigências
+### Gestão de Produtos
+- Cadastro de produtos com preços
+- Histórico de preços por licitação
+- Análise de rentabilidade
+
+===== PÁGINA 5 =====
+
+### Gestão de Estoques
+- Visualização de disponibilidade
+- Reserva para licitações
+- Controle de lotes e validades
+### Gerenciador de Pedidos
+- Geração automática baseada em empenhos
+- Integração com SAP
+- Controle de saldos e pendências
+### Sistema de Trocas e Rastreabilidade
+- Registro de trocas com aprovações
+- Controle de SLAs
+- Rastreabilidade de lotes
+### Indicadores de Resultados
+- Dashboard por empresa
+- Previsibilidade de faturamento
+- Análise de rentabilidade
+- Alertas de riscos
+## 7. Cronograma Resumido
+- Fase 1 : Planejamento e Modelagem
+- Fase 2 : Desenvolvimento do Cor
+- Fase 3 : Integrações e Gestão de Estoque
+- Fase 4 : Indicadores e Finalização
+Tempo Total Estimado : 20 a 22 semanas (aproximadamente 5 meses)
+Este escopo fornece uma visão abrangente do projeto de Gestão de Licitação Multi Empresas, com
+todas as funcionalidades solicitadas organizadas em etapas coerentes e com a arquitetura técnica
+definida conforme as tecnologias especificadas.
+Sobre o custo do projeto
+Tempodeprojeto=5meses
+TotaldeHorastrabalhadas=aproximadamente848h
+ValorTotaldoprojeto=12.000,00
+Forma de Pagamento :
+Entrada + 4 parcelas fixas
+
+===== PÁGINA 6 =====
+
+Sobre as mensalidades:
+Opção 1:
+Valor fixo de 600,00(Seiscentos reais) mensais referente suporte e manutenção do sistema no que diz
+respeito a correções de funcionalidades, bugs e mudanças no processo de integração com o SAP
+caso seja necessário. Disponibilidade de uso para todas as empresas do grupo limitado a 20 usuários
+simultâneos, com banco de dados em servidor na nuvem sob minha responsabilidade.
+Opção 2:
+Valor Fixo de 300,00(Trezentos reais) mensais referente suporte e manutenção do sistema no que diz
+respeito a correções de funcionalidades, bugs e mudanças no processo de integração com o SAP
+caso seja necessário. Disponibilidade de uso para todas as empresas do grupo com o banco de dados
+instalado em servidor da empresa ficando toda a responsabilidade de acompanhamento do serviço
+por conta da Exomed/Equipe de Infra.
+Representantes:
+Responsável tecnico do projeto: Márcio Alexandre de Oliveira Silva
+Diretor Exomed/SellMed: Erick Melo
+PS: O prazo passa a vigorar a partir do aceite dessa proposta.

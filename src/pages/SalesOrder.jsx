@@ -182,10 +182,38 @@ export default function SalesOrder() {
       setViewLoading(true);
       setViewError('');
       try {
-        const normalizeDate = (value) => {
+        const toDateInputValue = (value) => {
           if (!value) return '';
-          const s = String(value);
-          return s.length >= 10 ? s.slice(0, 10) : s;
+          if (value instanceof Date && !Number.isNaN(value.getTime())) {
+            return value.toISOString().slice(0, 10);
+          }
+          const s = String(value).trim();
+          if (!s) return '';
+
+          const msMatch = s.match(/\/Date\((\d+)\)\//);
+          if (msMatch) {
+            const ms = Number(msMatch[1]);
+            if (!Number.isNaN(ms)) return new Date(ms).toISOString().slice(0, 10);
+          }
+
+          const ymdCompact = s.match(/^(\d{4})(\d{2})(\d{2})$/);
+          if (ymdCompact) {
+            const [, yyyy, mm, dd] = ymdCompact;
+            return `${yyyy}-${mm}-${dd}`;
+          }
+
+          if (/^\d{4}-\d{2}-\d{2}$/.test(s)) return s;
+          if (/^\d{4}-\d{2}-\d{2}T/.test(s)) return s.slice(0, 10);
+          if (/^\d{4}-\d{2}-\d{2}\s+/.test(s)) return s.slice(0, 10);
+          if (/^\d{4}\/\d{2}\/\d{2}/.test(s)) return s.replaceAll('/', '-').slice(0, 10);
+
+          const br = s.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+          if (br) {
+            const [, dd, mm, yyyy] = br;
+            return `${yyyy}-${mm}-${dd}`;
+          }
+
+          return '';
         };
 
         const url = `${apiBase}/Orders(${docEntry})`;
@@ -202,9 +230,9 @@ export default function SalesOrder() {
           cardCode: o.CardCode || '',
           cardName: o.CardName || '',
           controlNumber: o.NumAtCard || '',
-          postingDate: normalizeDate(o.DocDate),
-          dueDate: normalizeDate(o.DocDueDate),
-          docDate: normalizeDate(o.TaxDate || o.DocDate),
+          postingDate: toDateInputValue(o.DocDate),
+          dueDate: toDateInputValue(o.DocDueDate),
+          docDate: toDateInputValue(o.TaxDate || o.DocDate),
           userObservations: o.Comments || '',
           statusText: String(o.DocumentStatus || ''),
         }));
